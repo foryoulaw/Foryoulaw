@@ -1,0 +1,62 @@
+import React, { useState } from 'react';
+
+const HabitTracker = () => {
+  const [habits, setHabits] = useState([
+    { id: 1, name: 'Drink Water', completed: false },
+    { id: 2, name: 'Read 10 Pages', completed: true },
+  ]);
+
+  const toggleHabit = (id) => {
+    setHabits(habits.map(habit => 
+      habit.id === id ? { ...habit, completed: !habit.completed } : habit
+    ));
+    // TODO: Send update to backend: fetch('/api/habits/update', { method: 'POST', body: ... })
+  };
+
+  return (
+    <div style={{ padding: '20px', fontFamily: 'sans-serif' }}>
+      <h2>My Daily Habits</h2>
+      <ul style={{ listStyle: 'none', padding: 0 }}>
+        {habits.map(habit => (
+          <li key={habit.id} style={{ marginBottom: '10px', fontSize: '18px' }}>
+            <input 
+              type="checkbox" 
+              checked={habit.completed} 
+              onChange={() => toggleHabit(habit.id)}
+              style={{ marginRight: '10px' }}
+            />
+            <span style={{ textDecoration: habit.completed ? 'line-through' : 'none' }}>
+              {habit.name}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+};
+
+export default HabitTracker;
+const express = require('express');
+const app = express();
+app.use(express.json());
+
+// This endpoint would be called after a successful Social Login
+app.post('/api/auth/social-login', (req, res) => {
+  const { provider, profileData } = req.body; 
+  
+  // 1. Check if user exists in your Database by their Google/FB Email
+  // 2. If not, create a new User record
+  // 3. Create a Session or JWT (Token) to keep them logged in
+  
+  console.log(`User logged in via ${provider}: ${profileData.email}`);
+  res.json({ message: "Login successful!", token: "abc-123-your-secure-token" });
+});
+
+// Endpoint to save habit progress
+app.post('/api/habits/save', (req, res) => {
+  const { userId, habitId, status } = req.body;
+  // Logic to update the Database goes here
+  res.send({ status: "Success", message: "Habit updated!" });
+});
+
+app.listen(3000, () => console.log('Server running on port 3000'));
